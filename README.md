@@ -118,6 +118,10 @@ swift test -Xswiftc -warnings-as-errors
 swift test -c release -Xswiftc -warnings-as-errors
 ```
 
+On every push, [GitHub Actions](https://github.com/LBkos/ClipboardStats/actions/workflows/ci.yml)
+runs `./build.sh` on macOS 26 to build the app and verify its signature,
+then runs both test commands above.
+
 ## Data and privacy
 
 History lives at:
