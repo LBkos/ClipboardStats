@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+._*
+
+# Local builds and Swift Package Manager
+/build/
+/.build/
+/.swiftpm/
+
+# Xcode user state and test output
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+*.dSYM/
+
+# Python environment for the icon generator
+.venv/
+__pycache__/
+*.py[cod]
