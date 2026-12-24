@@ -7,7 +7,8 @@ struct SystemPreferencesSection: View {
     var body: some View {
         Section("System") {
             Picker("Clipboard shortcut", selection: Binding(
-                get: { preferences.shortcut }, set: preferences.selectShortcut
+                get: { preferences.shortcut },
+                set: { preferences.selectShortcut($0) }
             )) {
                 ForEach(ClipboardShortcut.allCases, id: \.self) { shortcut in
                     Text(shortcut.title).tag(shortcut)
@@ -19,7 +20,8 @@ struct SystemPreferencesSection: View {
             }
 
             Toggle("Launch at login", isOn: Binding(
-                get: { preferences.loginRequested }, set: preferences.setLoginEnabled
+                get: { preferences.loginRequested },
+                set: { preferences.setLoginEnabled($0) }
             ))
             if !Bundle.main.bundlePath.hasPrefix("/Applications/") || preferences.loginStatus == .notFound {
                 Text("For reliable launch at login, move Pasteboard to /Applications and open it there.")
