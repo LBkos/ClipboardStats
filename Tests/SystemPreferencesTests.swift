@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import Foundation
 import ServiceManagement
 import Testing
@@ -82,6 +83,23 @@ struct SystemPreferencesTests {
             prefs.setLoginEnabled(true)
             #expect(shortcuts.callback == nil && shortcuts.callbacksRemoved == 1)
             #expect(login.requests.isEmpty)
+        }
+    }
+
+    @Test func optionVUsesOnlyOptionAndRestoresTheClipboardAction() throws {
+        #expect(ClipboardShortcut.optionV.modifiers == UInt32(optionKey))
+        #expect(ClipboardShortcut.optionV.title == "⌥V")
+        try withPreferences { prefs, shortcuts, _ in
+            var presses = 0
+            prefs.start { presses += 1 }
+            prefs.selectShortcut(.optionV)
+            shortcuts.callback?()
+            prefs.stop()
+            prefs.start { presses += 1 }
+            #expect(prefs.shortcut == .optionV)
+            #expect(shortcuts.registered == [.commandShiftV, .optionV, .optionV])
+            shortcuts.callback?()
+            #expect(presses == 2)
         }
     }
 

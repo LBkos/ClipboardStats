@@ -33,6 +33,7 @@ if CommandLine.arguments.contains("--stats") {
     print(String(format: "CPU       %.1f%%  (user %.1f%%, system %.1f%%)  %d cores",
                  sample.cpuUsage * 100, sample.cpuUser * 100,
                  sample.cpuSystem * 100, sample.coreCount))
+    print("CPU temp  " + (sample.cpuTemperatureCelsius.map { "\($0)°C" } ?? "unavailable"))
     print("Memory    \(formatBytes(sample.memoryUsed)) / \(formatBytes(sample.memoryTotal))  "
           + "(active \(formatBytes(sample.memoryActive)), wired \(formatBytes(sample.memoryWired)), "
           + "compressed \(formatBytes(sample.memoryCompressed)), cached \(formatBytes(sample.memoryCached)), "

@@ -1,12 +1,13 @@
 import Carbon.HIToolbox
 import Foundation
 
-private extension ClipboardShortcut {
+extension ClipboardShortcut {
     var modifiers: UInt32 {
         switch self {
         case .commandShiftV: return UInt32(cmdKey | shiftKey)
         case .commandOptionV: return UInt32(cmdKey | optionKey)
         case .controlOptionV: return UInt32(controlKey | optionKey)
+        case .optionV: return UInt32(optionKey)
         case .off: return 0
         }
     }

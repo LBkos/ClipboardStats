@@ -14,7 +14,8 @@ struct MenuBarContent: Equatable, Sendable {
         widthSample = ordered.map(\.widthSample).joined(separator: " · ")
         let status = paused ? "Pasteboard (paused)" : "Pasteboard"
         let cpu = Int((snapshot.cpuUsage * 100).rounded())
+        let temperature = snapshot.cpuTemperatureCelsius.map { " · \($0)°C" } ?? ""
         let memory = Int((snapshot.memoryFraction * 100).rounded())
-        toolTip = "\(status) — CPU \(cpu)% · Memory \(memory)% · ↓ \(formatRate(snapshot.netDown)) ↑ \(formatRate(snapshot.netUp))"
+        toolTip = "\(status) — CPU \(cpu)%\(temperature) · Memory \(memory)% · ↓ \(formatRate(snapshot.netDown)) ↑ \(formatRate(snapshot.netUp))"
     }
 }

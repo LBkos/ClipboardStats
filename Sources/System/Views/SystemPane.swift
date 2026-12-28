@@ -61,9 +61,17 @@ struct SystemPane: View {
                         .frame(height: 44)
                 }
 
-                Text("User \(Int((snapshot.cpuUser * 100).rounded()))%  ·  System \(Int((snapshot.cpuSystem * 100).rounded()))%")
-                    .font(.system(size: 9))
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Text("User \(Int((snapshot.cpuUser * 100).rounded()))%  ·  System \(Int((snapshot.cpuSystem * 100).rounded()))%")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Label(snapshot.cpuTemperatureCelsius.map { "\($0)°C" } ?? "—",
+                          systemImage: "thermometer.medium")
+                        .font(.system(size: 11, weight: .medium))
+                        .monospacedDigit()
+                        .help(snapshot.cpuTemperatureCelsius == nil ? "CPU temperature unavailable" : "Average CPU temperature")
+                }
             }
         }
     }

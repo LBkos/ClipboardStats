@@ -31,7 +31,7 @@ language, no dependencies.
 **Keyboard and privacy**
 
 - Open clipboard history with **⇧⌘V**. Under **Settings** (gear or **⌘,**)
-  you can switch to **⌥⌘V** or **⌃⌥V**, or turn the shortcut off.
+  you can switch to **⌥V**, **⌥⌘V** or **⌃⌥V**, or turn the shortcut off.
 - Select with **↑** and **↓** and copy with **Return**. Use **Space** after
   selecting a row to preview its full text or image. **Esc** returns to the
   list. Spaces typed in the search field remain part of the query.
@@ -51,12 +51,14 @@ language, no dependencies.
 
 **System monitor**
 
-- Choose any combination of CPU, memory and network speed in Settings or
+- Choose any combination of CPU usage, CPU temperature, memory and network speed in Settings or
   the status item's right-click menu. The arrows show download and upload
   rates per second. K, M and G represent KB, MB and GB.
 - Fixed-width readout: changing from `9%` to `11%` or `100%` never moves the
   item or its neighbours; values are padded to a three-digit cell.
-- CPU: total usage, user/system split, sparkline history, load average.
+- The CPU card shows usage, user/system split, sparkline history, load average
+  and average CPU temperature in °C. Temperature uses the AppleSMC `TCMb`
+  sensor when available. A dash indicates a missing or invalid reading.
 - Memory: used/total, active, wired, compressed, cached, swap.
 - Disk: used and free space on the boot volume.
 - Network: current download/upload rate.

@@ -12,6 +12,7 @@ final class SystemCounters {
     }
 
     private var previousTicks: [CPUTicks] = []
+    private let temperatureSensor = CPUTemperatureSensor()
     private var previousNetDown: UInt64 = 0
     private var previousNetUp: UInt64 = 0
     private var previousNetTime: TimeInterval = 0
@@ -24,6 +25,7 @@ final class SystemCounters {
         snapshot.cpuUsage = cpu.usage
         snapshot.cpuUser = cpu.user
         snapshot.cpuSystem = cpu.system
+        snapshot.cpuTemperatureCelsius = temperatureSensor.read()
         snapshot.coreCount = cpu.cores
 
         let memory = sampleMemory()

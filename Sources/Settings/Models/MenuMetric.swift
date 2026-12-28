@@ -2,16 +2,22 @@ import Foundation
 
 enum MenuMetric: String, CaseIterable {
     case cpu = "CPU"
+    case temperature = "CPU temperature"
     case memory = "Memory"
     case network = "Network speed"
 
     var widthSample: String {
-        self == .network ? "↓999M ↑999M" : "100%"
+        switch self {
+        case .cpu, .memory: return "100%"
+        case .temperature: return "100°C"
+        case .network: return "↓999M ↑999M"
+        }
     }
 
     func display(_ sample: SystemSnapshot) -> String {
         switch self {
         case .cpu: return Self.percent(sample.cpuUsage)
+        case .temperature: return Self.padded(sample.cpuTemperatureCelsius.map(String.init) ?? "—") + "°C"
         case .memory: return Self.percent(sample.memoryFraction)
         case .network: return "↓" + Self.rate(sample.netDown) + " ↑" + Self.rate(sample.netUp)
         }

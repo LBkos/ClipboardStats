@@ -11,6 +11,7 @@ struct SystemSnapshot: Equatable, Sendable {
     var cpuUsage: Double = 0
     var cpuUser: Double = 0
     var cpuSystem: Double = 0
+    var cpuTemperatureCelsius: Int?
     var coreCount: Int = ProcessInfo.processInfo.processorCount
     var memoryUsed: UInt64 = 0
     var memoryTotal: UInt64 = ProcessInfo.processInfo.physicalMemory

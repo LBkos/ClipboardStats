@@ -60,6 +60,7 @@ final class SystemViewModel {
         sample.cpuUsage = 0.18
         sample.cpuUser = 0.12
         sample.cpuSystem = 0.06
+        sample.cpuTemperatureCelsius = 48
         sample.coreCount = 10
         sample.memoryTotal = 32 * 1024 * 1024 * 1024
         sample.memoryUsed = 20_140_000_000
