@@ -92,6 +92,14 @@ language, no dependencies.
 - Liquid Glass panel: glass cards, tinted glass segmented control, glass
   search field and buttons, with adaptive dark/light appearance.
 
+## Download for Mac
+
+Open the latest successful [GitHub Actions run on main](https://github.com/LBkos/ClipboardStats/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess)
+and click **Download Pasteboard for Apple Silicon (macOS 26+)** in the run
+summary. You can also find `Pasteboard-macOS-arm64.zip` under **Artifacts**.
+Unzip it and drag `Pasteboard.app` into `/Applications`. The app uses an
+ad-hoc signature and is not notarized, so macOS may block the first launch.
+
 ## Build
 
 ```bash
@@ -122,7 +130,8 @@ swift test -c release -Xswiftc -warnings-as-errors
 
 On every push, [GitHub Actions](https://github.com/LBkos/ClipboardStats/actions/workflows/ci.yml)
 runs `./build.sh` on macOS 26 to build the app and verify its signature,
-then runs both test commands above.
+then runs both test commands above. Only after both pass does it package
+the app, verify the extracted copy and upload the ZIP.
 
 ## Data and privacy
 

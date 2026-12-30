@@ -27,3 +27,25 @@ jobs:
 
       - name: Run release tests
         run: swift test -c release -Xswiftc -warnings-as-errors
+
+      - name: Package and verify the macOS app
+        run: |
+          archive="build/Pasteboard-macOS-arm64.zip"
+          ditto -c -k --norsrc --keepParent build/Pasteboard.app "$archive"
+          ditto -x -k "$archive" "$RUNNER_TEMP/verify"
+          app="$RUNNER_TEMP/verify/Pasteboard.app"
+          test -x "$app/Contents/MacOS/ClipboardStats"
+          codesign --verify --strict "$app"
+
+      - name: Upload Pasteboard for Apple Silicon
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: build/Pasteboard-macOS-arm64.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Add download link to the run summary
+        env:
+          DOWNLOAD_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: echo "[Download Pasteboard for Apple Silicon (macOS 26+)]($DOWNLOAD_URL)" >> "$GITHUB_STEP_SUMMARY"
