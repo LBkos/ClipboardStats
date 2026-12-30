@@ -259,7 +259,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: "Pasteboard",
-            .applicationVersion: "1.1",
             .credits: NSAttributedString(
                 string: "Clipboard history & system monitor\nBuilt locally with DeepSeek Harness"
             )

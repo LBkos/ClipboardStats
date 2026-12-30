@@ -94,9 +94,11 @@ language, no dependencies.
 
 ## Download for Mac
 
-Open the latest successful [GitHub Actions run on main](https://github.com/LBkos/ClipboardStats/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess)
-and click **Download Pasteboard for Apple Silicon (macOS 26+)** in the run
-summary. You can also find `Pasteboard-macOS-arm64.zip` under **Artifacts**.
+For Apple Silicon Macs running macOS 26 or later, download
+`Pasteboard-macOS-arm64.zip` from **Assets** on the
+[Releases page](https://github.com/LBkos/ClipboardStats/releases).
+For a development build, open a successful [GitHub Actions run on main](https://github.com/LBkos/ClipboardStats/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess)
+and use the download link in the run summary.
 Unzip it and drag `Pasteboard.app` into `/Applications`. The app uses an
 ad-hoc signature and is not notarized, so macOS may block the first launch.
 
@@ -132,6 +134,22 @@ On every push, [GitHub Actions](https://github.com/LBkos/ClipboardStats/actions/
 runs `./build.sh` on macOS 26 to build the app and verify its signature,
 then runs both test commands above. Only after both pass does it package
 the app, verify the extracted copy and upload the ZIP.
+
+## Publishing a release
+
+Push a new numeric version tag on the commit to release. For example:
+
+```bash
+git tag -a v1.1.0 -m "Pasteboard 1.1.0"
+git push origin v1.1.0
+```
+
+Tags accept two or three numeric components with an optional lowercase
+`v` prefix. The workflow sets the app version from the tag before signing.
+After both test runs pass, a separate job checks the ZIP's SHA-256 and
+attaches that same file to a GitHub Release with generated notes. Release
+assets stay available after the Actions artifacts expire. Branch pushes
+and other tags only produce temporary builds.
 
 ## Data and privacy
 
