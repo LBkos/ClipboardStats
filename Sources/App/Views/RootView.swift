@@ -93,6 +93,19 @@ struct RootView: View {
             Spacer(minLength: 0)
 
             RecordingStatus(preferences: store.preferences)
+            if model.updates.availableVersion != nil {
+                Button {
+                    model.updates.check()
+                } label: {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .foregroundStyle(Theme.accent)
+                        .font(.system(size: 17))
+                }
+                .buttonStyle(.plain)
+                .disabled(!model.updates.canCheck)
+                .accessibilityLabel(model.updates.actionTitle)
+                .help(model.updates.actionTitle)
+            }
             Button { model.showingSettings = true } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 13, weight: .medium))

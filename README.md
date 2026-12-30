@@ -2,7 +2,7 @@
 
 A native macOS menu bar utility that combines a clipboard manager with a live
 system monitor. Built with SwiftUI and AppKit in the Liquid Glass design
-language, no dependencies.
+language. [Sparkle](https://sparkle-project.org/) handles signed updates.
 
 ![Clipboard history](docs/clipboard.png)
 ![System monitor](docs/system.png)
@@ -102,6 +102,20 @@ and use the download link in the run summary.
 Unzip it and drag `Pasteboard.app` into `/Applications`. The app uses an
 ad-hoc signature and is not notarized, so macOS may block the first launch.
 
+## Updates
+
+Install version 1.2 or later manually once. Version 1.1 does not have an
+updater. Pasteboard checks the latest GitHub Release about once a day while
+running. A download icon in the panel indicates an available update.
+Click it to review the update and choose whether to download, install and
+relaunch. You can also right-click the menu bar item and select **Check for
+Updates…**. Under **Settings → Software Update** you can disable scheduled
+checks and continue checking manually. Demo mode never starts the updater.
+
+Sparkle checks the signed update feed and verifies the archive signature
+before extraction. For manual recovery, quit Pasteboard and replace the
+app with a previous ZIP from Releases. Keep your Application Support folder.
+
 ## Build
 
 ```bash
@@ -110,7 +124,8 @@ cd ClipboardStats
 open build/Pasteboard.app
 ```
 
-Both SwiftPM and `build.sh` use Swift 6 language mode. Use Swift 6.2 or
+SwiftPM downloads the pinned Sparkle binary on the first build. Both
+SwiftPM and `build.sh` use Swift 6 language mode. Use Swift 6.2 or
 newer with the macOS 26 SDK or newer. The app requires macOS 26+ for Liquid
 Glass. The script compiles all Swift files under `Sources/`, packages the
 resources and verifies the ad-hoc signature. It targets Apple Silicon by
@@ -137,17 +152,25 @@ the app, verify the extracted copy and upload the ZIP.
 
 ## Publishing a release
 
-Push a new numeric version tag on the commit to release. For example:
+The release job needs the GitHub Actions secret `SPARKLE_PRIVATE_KEY`.
+It must match `SUPublicEDKey` in `Resources/Info.plist`. Keep a secure backup
+of the signing key. Changing the public key alone breaks updates for
+installed copies. Forks must configure their own key pair and `SUFeedURL`.
+The pinned Sparkle version and checksum in `Package.swift` and the release
+job must match.
+
+Push a new numeric version tag on the commit to release.
 
 ```bash
-git tag -a v1.1.0 -m "Pasteboard 1.1.0"
-git push origin v1.1.0
+git tag -a v1.3 -m "Pasteboard 1.3"
+git push origin v1.3
 ```
 
 Tags accept two or three numeric components with an optional lowercase
-`v` prefix. The workflow sets the app version from the tag before signing.
-After both test runs pass, a separate job checks the ZIP's SHA-256 and
-attaches that same file to a GitHub Release with generated notes. Release
+`v` prefix. The workflow sets both version fields from the tag before signing.
+After both test runs pass, a separate job checks the ZIP's SHA-256, signs
+the ZIP and the `appcast.xml` feed, then publishes them together on GitHub.
+Each feed points to the exact tag's ZIP. Release
 assets stay available after the Actions artifacts expire. Branch pushes
 and other tags only produce temporary builds.
 
@@ -162,7 +185,10 @@ History lives at:
 └── images/
 ```
 
-Nothing leaves the machine. There is no network access, telemetry or account.
+Clipboard contents and system metrics stay on your Mac. Update checks fetch
+a signed feed from GitHub over HTTPS. Downloads use GitHub Releases. No
+GitHub account is required. System profile reporting is disabled.
+
 The footer's **Clear** removes unpinned clipboard items; pinned items stay until
 unpinned and cleared. **Storage cleanup** is separate and only touches the
 whitelisted cache/log/build locations listed above.
@@ -188,7 +214,7 @@ AppKit observes the menu bar content and panel state through `Observations`.
 | `Sources/Clipboard/` | Pasteboard monitoring, history, image processing, search and previews |
 | `Sources/System/` | Snapshot model, counters, sampling schedule and dashboard |
 | `Sources/Cleanup/` | Allowed locations, reviewed file plans, confirmation and deletion |
-| `Sources/Settings/` | Preferences, app exclusions, hotkeys and launch at login |
+| `Sources/Settings/` | Preferences, app exclusions, hotkeys, launch at login and software updates |
 | `Sources/Shared/` | Shared components, theme and formatting |
 | `Tests/` | Swift Testing suites and temporary fixtures |
 

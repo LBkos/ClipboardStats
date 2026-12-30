@@ -14,6 +14,7 @@ final class AppViewModel {
     let system: SystemViewModel
     let menuBar: MenuBarPreferences
     let systemPreferences = SystemPreferences()
+    let updates = UpdateViewModel()
     let cleanup: CleanupViewModel
 
     var selectedTab: Tab

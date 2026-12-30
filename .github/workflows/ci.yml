@@ -30,6 +30,7 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_NAME" =~ ^v?[0-9]+[.][0-9]+([.][0-9]+)?$ ]]; then
             plutil -replace CFBundleShortVersionString -string "${GITHUB_REF_NAME#v}" Resources/Info.plist
+            plutil -replace CFBundleVersion -string "${GITHUB_REF_NAME#v}" Resources/Info.plist
             echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           fi
 
@@ -49,7 +50,8 @@ jobs:
           ditto -x -k "$archive" "$RUNNER_TEMP/verify"
           app="$RUNNER_TEMP/verify/Pasteboard.app"
           test -x "$app/Contents/MacOS/ClipboardStats"
-          codesign --verify --strict "$app"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/ClipboardStats" --cleanup-selftest
 
       - name: Upload Pasteboard for Apple Silicon
         id: upload
@@ -67,28 +69,50 @@ jobs:
   release:
     needs: build-and-test
     if: github.ref_type == 'tag' && needs.build-and-test.outputs.release-tag != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: macos-26
+    timeout-minutes: 10
     permissions:
       actions: read
       contents: write
     env:
-      GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.build-and-test.outputs.release-tag }}
       ARCHIVE: Pasteboard-macOS-arm64.zip
     steps:
       - name: Download the tested ZIP and check its SHA-256
         env:
+          GH_TOKEN: ${{ github.token }}
           ARTIFACT_ID: ${{ needs.build-and-test.outputs.artifact-id }}
           DIGEST: ${{ needs.build-and-test.outputs.artifact-digest }}
         run: |
-          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID/zip" > "$ARCHIVE"
-          echo "${DIGEST#sha256:}  $ARCHIVE" | sha256sum --check
+          mkdir updates
+          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID/zip" > "updates/$ARCHIVE"
+          echo "${DIGEST#sha256:}  updates/$ARCHIVE" | shasum -a 256 --check
+
+      - name: Verify Sparkle signing tools
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --retry 3 \
+            https://github.com/sparkle-project/Sparkle/releases/download/2.11.2/Sparkle-for-Swift-Package-Manager.zip -o sparkle.zip
+          echo "0510ce38ba0f7404ea1898c90eb6126990f995fca74e6d0e6145651e5896fa68  sparkle.zip" | shasum -a 256 --check
+          ditto -x -k sparkle.zip sparkle
+
+      - name: Sign the update archive and feed
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          : "${SPARKLE_PRIVATE_KEY:?Configure the Sparkle signing key before publishing}"
+          printf '%s\n' "$SPARKLE_PRIVATE_KEY" | sparkle/bin/generate_appcast --ed-key-file - \
+            --download-url-prefix "$GITHUB_SERVER_URL/$GH_REPO/releases/download/$TAG/" \
+            --link "$GITHUB_SERVER_URL/$GH_REPO/releases/tag/$TAG" updates
+          test -s updates/appcast.xml
+          grep -q 'sparkle:edSignature=' updates/appcast.xml
+          grep -Fq "<sparkle:version>${TAG#v}</sparkle:version>" updates/appcast.xml
 
       - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$TAG" "$ARCHIVE" --verify-tag --generate-notes \
+          gh release create "$TAG" "updates/$ARCHIVE" updates/appcast.xml --verify-tag --generate-notes \
             --title "Pasteboard ${TAG#v}" \
             --notes "For Apple Silicon Macs running macOS 26 or later. Unzip $ARCHIVE and drag Pasteboard.app into /Applications. The app is ad-hoc signed and not notarized."
           echo "[Download Pasteboard $TAG]($GITHUB_SERVER_URL/$GH_REPO/releases/download/$TAG/$ARCHIVE)" >> "$GITHUB_STEP_SUMMARY"

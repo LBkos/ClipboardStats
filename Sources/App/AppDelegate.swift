@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         configurePopover()
         model.dismiss = { [weak self] in self?.closePopover(returnFocus: true) }
         if !model.isDemo {
+            if Bundle.main.bundleURL.pathExtension == "app" { model.updates.start() }
             model.systemPreferences.start { [weak self] in
                 guard let self, NSApp.modalWindow == nil else { return }
                 self.model.handleClipboardShortcut(panelVisible: self.popover.isShown,
@@ -223,6 +224,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         settings.target = self
         menu.addItem(settings)
 
+        if !model.isDemo {
+            let updates = NSMenuItem(title: model.updates.actionTitle,
+                                     action: #selector(checkForUpdates), keyEquivalent: "")
+            updates.target = self
+            updates.isEnabled = model.updates.canCheck
+            menu.addItem(updates)
+        }
+
         let about = NSMenuItem(title: "About Pasteboard",
                                action: #selector(showAbout),
                                keyEquivalent: "")
@@ -253,6 +262,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     @objc private func showSettings() {
         model.showingSettings = true
         showPopover()
+    }
+
+    @objc private func checkForUpdates() {
+        model.updates.check()
     }
 
     @objc private func showAbout() {
